@@ -137,7 +137,9 @@ public class SecurityConfig {
                         "/users/bulk-upload",
                         "/users/bulk-upload/**",
 
-                        "/users/assign-faculty/**")
+                        "/users/assign-faculty/**",
+
+                        "/users/students/department/**")
 
                 .hasRole("ADMIN")
 

@@ -11,4 +11,5 @@ public interface StudentRepository
 
     Optional<Student> findByUserId(Long userId);
     List<Student> findByFacultyId(Long facultyId);
+    List<Student> findByDepartment(String department);
 }

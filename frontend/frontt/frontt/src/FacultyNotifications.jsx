@@ -7,6 +7,7 @@ import {
   Bell,
   LogOut,
   User,
+  Users,
   FileText,
   Award,
   Clock3,
@@ -146,6 +147,9 @@ const FacultyNotifications = () => {
             </div>
             <div className="menu-item" onClick={() => refreshAndNavigate("/review-projects")}>
               <BookOpen size={20} /><span>Review Projects</span>
+            </div>
+            <div className="menu-item" onClick={() => refreshAndNavigate("/assigned-students")}>
+              <Users size={20} /><span>Assigned Students</span>
             </div>
             <div className="menu-item" onClick={() => refreshAndNavigate("/verify-certificates")}>
               <ShieldCheck size={20} /><span>Verify Certificates</span>

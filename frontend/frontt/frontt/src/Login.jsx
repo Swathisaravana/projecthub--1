@@ -2,9 +2,6 @@ import React, { useEffect, useState } from "react";
 import "./Login.css";
 
 import {
-  GraduationCap,
-  BookOpen,
-  Shield,
   Eye,
   EyeOff,
 } from "lucide-react";
@@ -37,7 +34,6 @@ export default function Login() {
 
   const navigate = useNavigate();
 
-  const [role, setRole] = useState("student");
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -144,34 +140,7 @@ export default function Login() {
         <h2>Welcome back</h2>
         <p className="subtitle">Sign in to your account to continue</p>
 
-        {/* ROLES */}
-        <div className="roles">
 
-          <div
-            className={role === "student" ? "role active" : "role"}
-            onClick={() => setRole("student")}
-          >
-            <GraduationCap size={22} />
-            <span>Student</span>
-          </div>
-
-          <div
-            className={role === "faculty" ? "role active" : "role"}
-            onClick={() => setRole("faculty")}
-          >
-            <BookOpen size={22} />
-            <span>Faculty</span>
-          </div>
-
-          <div
-            className={role === "admin" ? "role active" : "role"}
-            onClick={() => setRole("admin")}
-          >
-            <Shield size={22} />
-            <span>Admin</span>
-          </div>
-
-        </div>
 
         {/* FORM */}
         <form className="form" autoComplete="off" onSubmit={(e) => { e.preventDefault(); handleLogin(); }}>
@@ -214,7 +183,7 @@ export default function Login() {
             className="login-btn"
             disabled={loading}
           >
-            {loading ? "Signing in..." : `Sign In as ${role}`}
+            {loading ? "Signing in..." : "Sign In"}
           </button>
 
           <p className="demo">

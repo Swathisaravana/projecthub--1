@@ -847,4 +847,66 @@ public class UserService {
                 return "";
         }
     }
+
+    // =========================================
+    // FACULTY - ASSIGNED STUDENTS
+    // =========================================
+
+    public List<Student> getStudentsByFacultyUserId(Long facultyUserId) {
+        Optional<Faculty> faculty = facultyRepository.findByUserId(facultyUserId);
+        if (faculty.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Faculty not found");
+        }
+        return studentRepository.findByFacultyId(faculty.get().getId());
+    }
+
+    // =========================================
+    // ADMIN - ASSIGN STUDENT TO FACULTY
+    // =========================================
+
+    public Student assignStudentToFaculty(Long studentUserId, Long facultyUserId) {
+        Optional<Student> studentOpt = studentRepository.findByUserId(studentUserId);
+        if (studentOpt.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
+        }
+        Optional<Faculty> facultyOpt = facultyRepository.findByUserId(facultyUserId);
+        if (facultyOpt.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Faculty not found");
+        }
+        Student student = studentOpt.get();
+        student.setFaculty(facultyOpt.get());
+        return studentRepository.save(student);
+    }
+
+    public Student unassignStudentFromFaculty(Long studentUserId) {
+        Optional<Student> studentOpt = studentRepository.findByUserId(studentUserId);
+        if (studentOpt.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
+        }
+        Student student = studentOpt.get();
+        student.setFaculty(null);
+        return studentRepository.save(student);
+    }
+
+    // =========================================
+    // ADMIN - ASSIGN STUDENTS BY DEPARTMENT
+    // =========================================
+
+    public List<Student> assignStudentsByDepartment(String department, Long facultyUserId) {
+        Optional<Faculty> facultyOpt = facultyRepository.findByUserId(facultyUserId);
+        if (facultyOpt.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Faculty not found");
+        }
+        List<Student> students = studentRepository.findByDepartment(department);
+        Faculty faculty = facultyOpt.get();
+        for (Student student : students) {
+            student.setFaculty(faculty);
+            studentRepository.save(student);
+        }
+        return students;
+    }
+
+    public List<Student> getStudentsByDepartment(String department) {
+        return studentRepository.findByDepartment(department);
+    }
 }

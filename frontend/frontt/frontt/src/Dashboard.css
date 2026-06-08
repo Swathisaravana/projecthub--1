@@ -635,3 +635,39 @@
 .analytics-box.orange p {
   color: #b45309;
 }
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1024px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .analytics-cards { grid-template-columns: repeat(2, 1fr); }
+  .extra-top { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: -270px;
+    transition: left 0.3s;
+    z-index: 1000;
+  }
+  .sidebar.open { left: 0; }
+  .main {
+    margin-left: 0;
+    width: 100%;
+    padding: 16px;
+  }
+  .cards { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .analytics-cards { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .recent-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .right { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 10px; }
+  .header { flex-direction: column; gap: 12px; }
+}
+
+@media (max-width: 480px) {
+  .cards { grid-template-columns: 1fr; }
+  .analytics-cards { grid-template-columns: 1fr; }
+  .card { padding: 16px; }
+  .recent { padding: 14px; }
+  .header h1 { font-size: 18px; }
+  .extra-top { grid-template-columns: 1fr; }
+}

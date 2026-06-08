@@ -3,9 +3,10 @@ import "./ReviewProjects.css";
 import {
   LayoutDashboard, BookOpen, BadgeCheck, Bell, LogOut, User,
   Search, ChevronDown, FileText, Eye, X, Download,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, Menu, Users
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import Toast from "./Toast";
 
 const API = "http://localhost:8081";
 const ITEMS_PER_PAGE = 5;
@@ -32,6 +33,9 @@ const ReviewProjects = () => {
   const [feedback, setFeedback] = useState("");
   const [grade, setGrade] = useState("");
   const [reviewing, setReviewing] = useState(false);
+  const [toast, setToast] = useState({ open: false, message: "", type: "error" });
+  const showToast = (message, type = "error") => setToast({ open: true, message, type });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const statusRef = useRef(null);
   const subjectRef = useRef(null);
@@ -101,7 +105,8 @@ const ReviewProjects = () => {
   );
 
   const handleReview = async (status) => {
-    if (!feedback) { alert("Please provide feedback"); return; }
+    if (!feedback) { showToast("Please provide feedback", "warning"); return; }
+    if (status === "APPROVED" && !grade) { showToast("Grade is required for approval", "warning"); return; }
     setReviewing(true);
     try {
       const params = new URLSearchParams({ status, feedback, grade: grade || "N/A" });
@@ -114,8 +119,9 @@ const ReviewProjects = () => {
         setFeedback("");
         setGrade("");
         fetchProjects();
+        showToast("Review submitted successfully", "success");
       } else {
-        alert("Review failed");
+        showToast("Review failed");
       }
     } catch (error) { console.error("Review error:", error); }
     setReviewing(false);
@@ -150,10 +156,10 @@ const ReviewProjects = () => {
 
   const handleDownloadProjectFile = async (project) => {
     const latestProject = await getLatestProject(project.id) || project;
-    if (!latestProject.fileName) { alert("File not found"); return; }
+    if (!latestProject.fileName) { showToast("File not found"); return; }
     try {
       const res = await fetch(`${API}/projects/download/${latestProject.fileName}`);
-      if (!res.ok) { alert("Download failed"); return; }
+      if (!res.ok) { showToast("Download failed"); return; }
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -165,7 +171,7 @@ const ReviewProjects = () => {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Download error:", error);
-      alert("Download failed");
+      showToast("Download failed");
     }
   };
 
@@ -174,8 +180,14 @@ const ReviewProjects = () => {
   return (
     <div className="review-page">
 
+      {/* MOBILE HAMBURGER */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(true)}>
+        <Menu size={24} />
+      </button>
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+
       {/* SIDEBAR */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div>
           <div className="logo">
             <div className="logo-box">🎓</div>
@@ -184,6 +196,7 @@ const ReviewProjects = () => {
           <div className="menu">
             <div className="menu-item" onClick={() => navigate("/faculty-dashboard")}><LayoutDashboard size={20} /><span>Dashboard</span></div>
             <div className="menu-item active"><BookOpen size={20} /><span>Review Projects</span></div>
+            <div className="menu-item" onClick={() => navigate("/assigned-students")}><Users size={20} /><span>Assigned Students</span></div>
             <div className="menu-item" onClick={() => navigate("/verify-certificates")}><BadgeCheck size={20} /><span>Verify Certificates</span></div>
             <div className="menu-item" onClick={() => navigate("/faculty-profile")}><User size={20} /><span>Profile</span></div>
             <div className="menu-item" onClick={() => navigate("/faculty-notifications")}><Bell size={20} /><span>Notifications</span></div>
@@ -292,7 +305,7 @@ const ReviewProjects = () => {
                   </div>
                   <span>{formatDate(project.submittedDate)}</span>
                   <button className="review-btn" onClick={() => openReviewModal(project)}>
-                    <Eye size={18} /> Review
+                    <Eye size={18} /> {project.status?.toLowerCase() === "approved" || project.status?.toLowerCase() === "rejected" ? "View" : "Review"}
                   </button>
                 </div>
               </div>
@@ -362,23 +375,43 @@ const ReviewProjects = () => {
             <textarea placeholder="Write detailed feedback..." value={feedback} onChange={(e) => setFeedback(e.target.value)} />
 
             <div style={{ marginTop: "10px" }}>
-              <label style={{ fontSize: "13px", fontWeight: 600 }}>Grade (optional):</label>
-              <input type="text" placeholder="e.g. A+, B, C" value={grade} onChange={(e) => setGrade(e.target.value)}
-                style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db", marginTop: "6px" }} />
+              <label style={{ fontSize: "13px", fontWeight: 600 }}>Grade {selectedProject.status?.toLowerCase() === "pending" || selectedProject.status?.toLowerCase() === "resubmitted" ? "*" : ""}:</label>
+              <select value={grade} onChange={(e) => setGrade(e.target.value)}
+                style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db", marginTop: "6px", background: "white" }}
+                disabled={selectedProject.status?.toLowerCase() === "approved" || selectedProject.status?.toLowerCase() === "rejected"}
+              >
+                <option value="">Select Grade</option>
+                <option value="O">O (Outstanding)</option>
+                <option value="A+">A+</option>
+                <option value="A">A</option>
+                <option value="B+">B+</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+              </select>
             </div>
 
-            <div className="modal-actions">
-              <button className="approve-btn" onClick={() => handleReview("APPROVED")} disabled={reviewing}>
-                {reviewing ? "..." : "Approve"}
-              </button>
-              <button className="reject-btn" onClick={() => handleReview("REJECTED")} disabled={reviewing}>
-                {reviewing ? "..." : "Reject"}
-              </button>
-            </div>
+            {(selectedProject.status?.toLowerCase() === "pending" || selectedProject.status?.toLowerCase() === "resubmitted") && (
+              <div className="modal-actions">
+                <button className="approve-btn" onClick={() => handleReview("APPROVED")} disabled={reviewing}>
+                  {reviewing ? "..." : "Approve"}
+                </button>
+                <button className="reject-btn" onClick={() => handleReview("REJECTED")} disabled={reviewing}>
+                  {reviewing ? "..." : "Reject"}
+                </button>
+              </div>
+            )}
+
+            {(selectedProject.status?.toLowerCase() === "approved" || selectedProject.status?.toLowerCase() === "rejected") && selectedProject.grade && (
+              <div style={{ marginTop: "12px", padding: "10px 14px", background: "#f0fdf4", borderRadius: "10px", fontSize: "14px", fontWeight: 600, color: "#15803d" }}>
+                Grade Assigned: {selectedProject.grade}
+              </div>
+            )}
           </div>
         </div>
       )}
 
+      <Toast message={toast.message} type={toast.type} open={toast.open} onClose={() => setToast({ ...toast, open: false })} />
     </div>
   );
 };

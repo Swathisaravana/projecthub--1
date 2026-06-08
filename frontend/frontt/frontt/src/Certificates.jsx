@@ -3,10 +3,11 @@ import "./Certificates.css";
 import jsPDF from "jspdf";
 import {
   LayoutDashboard, Upload, Award, User, Bell, LogOut,
-  Download, Trash2, Plus, RotateCcw, Pencil, ChevronDown, Calendar, Eye, X
+  Download, Trash2, Plus, RotateCcw, Pencil, ChevronDown, Calendar, Eye, X, Menu
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ConfirmToast from "./ConfirmToast";
+import Toast from "./Toast";
 
 const API = "http://localhost:8081";
 
@@ -26,6 +27,9 @@ const Certificates = () => {
   const [certificateList, setCertificateList] = useState([]);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState({ open: false, message: "", type: "error" });
+  const showToast = (message, type = "error") => setToast({ open: true, message, type });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [facultyList, setFacultyList] = useState([]);
   const [deadlineRules, setDeadlineRules] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -194,7 +198,7 @@ const Certificates = () => {
   const handleOpenResubmit = async (cert) => {
     const latestCert = await getLatestCertificate(cert.id) || cert;
     if (!canResubmit(latestCert)) {
-      alert(`Maximum resubmission limit reached (${getResubmissionLimit(latestCert)}).`);
+      showToast(`Maximum resubmission limit reached (${getResubmissionLimit(latestCert)}).`, "warning");
       return;
     }
     setCertificateData({
@@ -214,11 +218,11 @@ const Certificates = () => {
     const { title, organization, category, issueDate, faculty, file } = certificateData;
 
     if (!title || !organization || !category || !issueDate || !faculty) {
-      alert("All fields are required");
+      showToast("All fields are required", "warning");
       return;
     }
     if (modalMode !== "edit" && !file) {
-      alert("Please upload a certificate file");
+      showToast("Please upload a certificate file", "warning");
       return;
     }
 
@@ -235,7 +239,7 @@ const Certificates = () => {
           headers: { Authorization: `Bearer ${token}` },
           body: formData,
         });
-        if (!uploadRes.ok) { alert("File upload failed"); setSubmitting(false); return; }
+        if (!uploadRes.ok) { showToast("File upload failed"); setSubmitting(false); return; }
         fileName = await uploadRes.text();
         fileURL = `${API}/projects/download/${fileName}`;
       }
@@ -274,7 +278,7 @@ const Certificates = () => {
         });
       }
 
-      if (!res.ok) { alert("Submission failed"); setSubmitting(false); return; }
+      if (!res.ok) { showToast("Submission failed"); setSubmitting(false); return; }
 
       await notifyFaculty(certPayload.facultyId, title, modalMode);
       setShowModal(false);
@@ -282,7 +286,7 @@ const Certificates = () => {
       setCertificateData({ title: "", organization: "", category: "", issueDate: "", faculty: "", file: null });
       fetchCertificates();
     } catch {
-      alert("Server error. Please try again.");
+      showToast("Server error. Please try again.");
     }
     setSubmitting(false);
   };
@@ -323,10 +327,10 @@ const Certificates = () => {
 
   const handleViewCertificate = async (item) => {
     const latestCert = await getLatestCertificate(item.id) || item;
-    if (!latestCert.fileURL) { alert("File not found"); return; }
+    if (!latestCert.fileURL) { showToast("File not found"); return; }
     try {
       const res = await fetch(latestCert.fileURL);
-      if (!res.ok) { alert("Download failed"); return; }
+      if (!res.ok) { showToast("Download failed"); return; }
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -338,7 +342,7 @@ const Certificates = () => {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Download error:", error);
-      alert("Download failed");
+      showToast("Download failed");
     }
   };
 
@@ -368,8 +372,14 @@ const Certificates = () => {
   return (
     <div className="certificate-page">
 
+      {/* MOBILE HAMBURGER */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(true)}>
+        <Menu size={24} />
+      </button>
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+
       {/* SIDEBAR */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div>
           <div className="logo">
             <div className="logo-box">🎓</div>
@@ -596,6 +606,7 @@ const Certificates = () => {
         onCancel={() => setDeleteConfirm(null)}
         onConfirm={() => deleteCertificates(deleteConfirm.items)}
       />
+      <Toast open={toast.open} message={toast.message} type={toast.type} onClose={() => setToast({ ...toast, open: false })} />
 
     </div>
   );

@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Users,
   Settings,
+  Menu,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -41,6 +42,7 @@ const roleConfigs = {
     menu: [
       { label: "Dashboard", path: "/faculty-dashboard", icon: LayoutDashboard },
       { label: "Review Projects", path: "/review-projects", icon: BookOpen },
+      { label: "Assigned Students", path: "/assigned-students", icon: Users },
       { label: "Verify Certificates", path: "/verify-certificates", icon: ShieldCheck },
       { label: "Profile", path: "/faculty-profile", icon: User },
       { label: "Notifications", path: "/faculty-notifications", icon: Bell },
@@ -94,6 +96,7 @@ const Profile = ({ role: roleProp }) => {
 
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -263,7 +266,13 @@ const Profile = ({ role: roleProp }) => {
 
   return (
     <div className="profile-page">
-      <aside className="sidebar">
+      {/* MOBILE HAMBURGER */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(true)}>
+        <Menu size={24} />
+      </button>
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+
+      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div>
           <div className="logo">
             <div className="logo-box">🎓</div>

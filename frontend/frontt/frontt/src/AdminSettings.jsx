@@ -29,6 +29,8 @@ const AdminSettings = () => {
   const [settings, setSettings] = useState({ maxFileSize: 25, maxResubmissions: 3, submissionDeadline: "", allowedFileTypes: "PDF, ZIP, DOC, DOCX" });
   const [faculty, setFaculty] = useState([]);
   const [assignForm, setAssignForm] = useState({ facultyId: "", subject: "" });
+  const [studentAssignDept, setStudentAssignDept] = useState("");
+  const [assigningStudents, setAssigningStudents] = useState(false);
 
   const [deadlineForm, setDeadlineForm] = useState({
     type: "Project",
@@ -168,6 +170,35 @@ const AdminSettings = () => {
       if (res.ok) alert("Faculty assigned ✅");
       else alert("Failed to assign faculty");
     } catch (error) { console.error("Assign faculty error:", error); }
+  };
+
+  const handleAssignStudentsByDept = async () => {
+    if (!studentAssignDept) {
+      alert("Please select a department");
+      return;
+    }
+    // Find faculty assigned to this department
+    const deptFaculty = faculty.find(f => f.assignedSubject?.toUpperCase() === studentAssignDept.toUpperCase());
+    if (!deptFaculty) {
+      alert(`No faculty assigned to ${studentAssignDept}. Please assign a faculty to this department first.`);
+      return;
+    }
+    
+    setAssigningStudents(true);
+    try {
+      const res = await fetch(`${API}/users/admin/assign-students-by-department?department=${studentAssignDept}&facultyUserId=${deptFaculty.id}`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const assigned = await res.json();
+        alert(`✅ ${assigned.length} student(s) from ${studentAssignDept} assigned to ${deptFaculty.fullName}`);
+        setStudentAssignDept("");
+      } else {
+        alert("Failed to assign students");
+      }
+    } catch (error) { console.error("Assign students error:", error); }
+    setAssigningStudents(false);
   };
 
   const refreshSettingsPage = async () => {
@@ -354,7 +385,7 @@ const AdminSettings = () => {
         {/* FACULTY ASSIGNMENT */}
         <div className="settings-card">
           <h2>Faculty Assignment</h2>
-          <p className="sub-text">Assign faculty to subjects or student groups.</p>
+          <p className="sub-text">Assign faculty to a department.</p>
           <div className="settings-grid">
             <div className="form-group">
               <label>Faculty Member</label>
@@ -367,17 +398,73 @@ const AdminSettings = () => {
               </div>
             </div>
             <div className="form-group">
-              <label>Subject / Group</label>
+              <label>Department</label>
               <div className="select-box">
                 <select value={assignForm.subject} onChange={async (e) => { await fetchFaculty(); setAssignForm({ ...assignForm, subject: e.target.value }); }}>
-                  <option value="">Select subject</option>
-                  {projectSubjects.map((s) => (<option key={s} value={s}>{s}</option>))}
+                  <option value="">Select department</option>
+                  <option value="CSE">CSE</option>
+                  <option value="IT">IT</option>
+                  <option value="ECE">ECE</option>
+                  <option value="AIDS">AIDS</option>
+                  <option value="MECH">MECH</option>
                 </select>
                 <ChevronDown size={20} />
               </div>
             </div>
           </div>
-          <button className="assign-btn" onClick={handleAssignFaculty}>Assign Faculty</button>
+          <button className="assign-btn" onClick={handleAssignFaculty}>Assign Faculty to Department</button>
+
+          {/* Show current faculty-department mapping */}
+          {faculty.filter(f => f.assignedSubject).length > 0 && (
+            <div className="deadline-table-wrapper" style={{ marginTop: "16px" }}>
+              <table className="deadline-table">
+                <thead>
+                  <tr>
+                    <th>Faculty</th>
+                    <th>Assigned Department</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {faculty.filter(f => f.assignedSubject).map(f => (
+                    <tr key={f.id}>
+                      <td>{f.fullName}</td>
+                      <td><span className="deadline-status">{f.assignedSubject}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* STUDENT ASSIGNMENT BY DEPARTMENT */}
+        <div className="settings-card">
+          <h2>Student Assignment</h2>
+          <p className="sub-text">Assign all students of a department to the faculty assigned to that department.</p>
+          <div className="settings-grid">
+            <div className="form-group">
+              <label>Department</label>
+              <div className="select-box">
+                <select value={studentAssignDept} onChange={(e) => setStudentAssignDept(e.target.value)}>
+                  <option value="">Select department</option>
+                  <option value="CSE">CSE</option>
+                  <option value="IT">IT</option>
+                  <option value="ECE">ECE</option>
+                  <option value="AIDS">AIDS</option>
+                  <option value="MECH">MECH</option>
+                </select>
+                <ChevronDown size={20} />
+              </div>
+            </div>
+          </div>
+          {studentAssignDept && (
+            <p className="sub-text" style={{ marginTop: "8px" }}>
+              Faculty for {studentAssignDept}: <strong>{faculty.find(f => f.assignedSubject?.toUpperCase() === studentAssignDept.toUpperCase())?.fullName || "Not assigned yet"}</strong>
+            </p>
+          )}
+          <button className="assign-btn" onClick={handleAssignStudentsByDept} disabled={assigningStudents}>
+            {assigningStudents ? "Assigning..." : "Assign Students to Faculty"}
+          </button>
         </div>
 
         {/* AUDIT LOG */}

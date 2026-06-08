@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import "./FacultyDashboard.css";
 import {
   LayoutDashboard, BookOpen, BadgeCheck, Bell, LogOut, User,
-  FileText, Activity, Clock, CheckCircle, XCircle,
+  FileText, Activity, Clock, CheckCircle, XCircle, Users,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -107,6 +107,7 @@ const FacultyDashboard = () => {
           <div className="menu">
             <div className="menu-item active" onClick={fetchData}><LayoutDashboard size={20} /><span>Dashboard</span></div>
             <div className="menu-item" onClick={() => refreshAndNavigate("/review-projects")}><BookOpen size={20} /><span>Review Projects</span></div>
+            <div className="menu-item" onClick={() => refreshAndNavigate("/assigned-students")}><Users size={20} /><span>Assigned Students</span></div>
             <div className="menu-item" onClick={() => refreshAndNavigate("/verify-certificates")}><BadgeCheck size={20} /><span>Verify Certificates</span></div>
             <div className="menu-item" onClick={() => refreshAndNavigate("/faculty-profile")}><User size={20} /><span>Profile</span></div>
             <div className="menu-item" onClick={() => refreshAndNavigate("/faculty-notifications")}><Bell size={20} /><span>Notifications</span></div>

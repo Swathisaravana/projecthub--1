@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import "./Notifications.css";
 import {
   LayoutDashboard, Upload, Award, User, Bell, LogOut,
-  CheckCircle2, FileText, AlertCircle, Clock3, Trash2,
+  CheckCircle2, FileText, AlertCircle, Clock3, Trash2, Menu,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ConfirmToast from "./ConfirmToast";
@@ -20,6 +20,7 @@ const Notifications = () => {
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -101,8 +102,14 @@ const Notifications = () => {
   return (
     <div className="notifications-page">
 
+      {/* MOBILE HAMBURGER */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(true)}>
+        <Menu size={24} />
+      </button>
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+
       {/* SIDEBAR */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div>
           <div className="logo">
             <div className="logo-box">🎓</div>

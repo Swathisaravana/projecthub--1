@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import "./VerifyCertificates.css";
 import {
-  LayoutDashboard, BookOpen, ShieldCheck, Bell, LogOut, User,
+  LayoutDashboard, BookOpen, ShieldCheck, Bell, LogOut, User, Users,
   Award, Search, ChevronDown, Eye, Download, X,
-  CheckCircle2, XCircle, ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight
 } from "lucide-react";
 
 const API = "http://localhost:8081";
@@ -29,8 +29,6 @@ export default function VerifyCertificates() {
   const [currentPage, setCurrentPage] = useState(1);
   const [certificates, setCertificates] = useState([]);
   const [deadlineRules, setDeadlineRules] = useState([]);
-  const [remarks, setRemarks] = useState("");
-  const [reviewing, setReviewing] = useState(false);
 
   const DEPARTMENTS = ["All Departments", "CSE", "IT", "ECE", "AIDS", "MECH"];
 
@@ -115,26 +113,6 @@ export default function VerifyCertificates() {
     }
   };
 
-  const handleVerify = async (newStatus) => {
-    if (!remarks && newStatus === "REJECTED") { alert("Please provide remarks for rejection"); return; }
-    setReviewing(true);
-    try {
-      const params = new URLSearchParams({ status: newStatus, remarks: remarks || "Approved" });
-      const res = await fetch(`${API}/certificates/${selectedCertificate.id}/verify?${params}`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        setSelectedCertificate(null);
-        setRemarks("");
-        fetchCertificates();
-      } else {
-        alert("Verification failed");
-      }
-    } catch (error) { console.error("Verify error:", error); }
-    setReviewing(false);
-  };
-
   const getLatestCertificate = async (id) => {
     const latest = await fetchCertificates();
     return latest.find((item) => item.id === id) || certificates.find((item) => item.id === id);
@@ -143,7 +121,6 @@ export default function VerifyCertificates() {
   const openReviewModal = async (item) => {
     const latestCertificate = await getLatestCertificate(item.id) || item;
     setSelectedCertificate(latestCertificate);
-    setRemarks("");
   };
 
   const refreshAndSet = async (setter, value) => {
@@ -176,6 +153,7 @@ export default function VerifyCertificates() {
           <div className="menu">
             <div className="menu-item" onClick={() => navigate("/faculty-dashboard")}><LayoutDashboard size={20} /> Dashboard</div>
             <div className="menu-item" onClick={() => navigate("/review-projects")}><BookOpen size={20} /> Review Projects</div>
+            <div className="menu-item" onClick={() => navigate("/assigned-students")}><Users size={20} /> Assigned Students</div>
             <div className="menu-item active"><ShieldCheck size={20} /> Verify Certificates</div>
             <div className="menu-item" onClick={() => navigate("/faculty-profile")}><User size={20} /> Profile</div>
             <div className="menu-item" onClick={() => navigate("/faculty-notifications")}><Bell size={20} /> Notifications</div>
@@ -195,7 +173,7 @@ export default function VerifyCertificates() {
         <div className="verify-header">
           <div className="verify-left">
             <h1>Verify Certificates</h1>
-            <p>Review and approve student certificates.</p>
+            <p>View student certificates.</p>
           </div>
         </div>
 
@@ -259,7 +237,7 @@ export default function VerifyCertificates() {
                     {getStatusLabel(item.status)}
                   </div>
                   <button className="review-btn" onClick={() => openReviewModal(item)}>
-                    <Eye size={18} /> Review
+                    <Eye size={18} /> View
                   </button>
                 </div>
               </div>
@@ -285,12 +263,12 @@ export default function VerifyCertificates() {
         )}
       </main>
 
-      {/* REVIEW MODAL */}
+      {/* VIEW MODAL */}
       {selectedCertificate && (
         <div className="review-modal-overlay">
           <div className="certificate-review-modal">
             <button className="close-btn" onClick={closeReviewModal}><X size={24} /></button>
-            <h2>Review: {selectedCertificate.title}</h2>
+            <h2>{selectedCertificate.title}</h2>
 
             <div className="modal-grid">
               <div>
@@ -312,20 +290,6 @@ export default function VerifyCertificates() {
                 <Download size={20} /> Download Certificate File
               </button>
             )}
-
-            <div className="remarks-box">
-              <label>Remarks</label>
-              <textarea placeholder="Add verification remarks..." value={remarks} onChange={(e) => setRemarks(e.target.value)} />
-            </div>
-
-            <div className="modal-actions">
-              <button className="approve-btn" onClick={() => handleVerify("APPROVED")} disabled={reviewing}>
-                <CheckCircle2 size={22} /> {reviewing ? "..." : "Approve"}
-              </button>
-              <button className="reject-btn" onClick={() => handleVerify("REJECTED")} disabled={reviewing}>
-                <XCircle size={22} /> {reviewing ? "..." : "Reject"}
-              </button>
-            </div>
           </div>
         </div>
       )}

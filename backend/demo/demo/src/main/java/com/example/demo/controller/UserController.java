@@ -240,4 +240,34 @@ public class UserController {
     public Map<String, Object> bulkUploadUsers(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
         return userService.bulkRegisterFromExcel(file);
     }
+
+    // FACULTY - GET ASSIGNED STUDENTS
+    @GetMapping("/faculty/{facultyUserId}/students")
+    public List<Student> getStudentsByFaculty(@PathVariable Long facultyUserId) {
+        return userService.getStudentsByFacultyUserId(facultyUserId);
+    }
+
+    // ADMIN - ASSIGN STUDENT TO FACULTY
+    @PutMapping("/admin/assign-student")
+    public Student assignStudentToFaculty(@RequestParam Long studentUserId, @RequestParam Long facultyUserId) {
+        return userService.assignStudentToFaculty(studentUserId, facultyUserId);
+    }
+
+    // ADMIN - UNASSIGN STUDENT FROM FACULTY
+    @PutMapping("/admin/unassign-student")
+    public Student unassignStudentFromFaculty(@RequestParam Long studentUserId) {
+        return userService.unassignStudentFromFaculty(studentUserId);
+    }
+
+    // ADMIN - ASSIGN ALL STUDENTS OF A DEPARTMENT TO FACULTY
+    @PutMapping("/admin/assign-students-by-department")
+    public List<Student> assignStudentsByDepartment(@RequestParam String department, @RequestParam Long facultyUserId) {
+        return userService.assignStudentsByDepartment(department, facultyUserId);
+    }
+
+    // GET STUDENTS BY DEPARTMENT
+    @GetMapping("/students/department/{department}")
+    public List<Student> getStudentsByDepartment(@PathVariable String department) {
+        return userService.getStudentsByDepartment(department);
+    }
 }

@@ -361,9 +361,16 @@ textarea {
 
 @media (max-width: 900px) {
   .sidebar {
-    position: static !important;
-    width: 100% !important;
-    height: auto !important;
+    position: fixed !important;
+    left: -270px !important;
+    top: 0 !important;
+    height: 100vh !important;
+    width: 270px !important;
+    transition: left 0.3s ease !important;
+    z-index: 1000 !important;
+  }
+  .sidebar.open {
+    left: 0 !important;
   }
 
   .main,
@@ -390,4 +397,35 @@ textarea {
   .settings-grid {
     grid-template-columns: 1fr !important;
   }
+
+  .mobile-menu-btn {
+    display: flex !important;
+  }
+}
+
+/* Mobile hamburger button */
+.mobile-menu-btn {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 999;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  color: #111827;
+}
+
+/* Sidebar overlay */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999;
 }

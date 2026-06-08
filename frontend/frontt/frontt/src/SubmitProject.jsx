@@ -13,11 +13,13 @@ import {
   RotateCcw,
   X,
   Pencil,
-  Trash2
+  Trash2,
+  Menu
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import jsPDF from "jspdf";
 import ConfirmToast from "./ConfirmToast";
+import Toast from "./Toast";
 
 const API = "http://localhost:8081";
 
@@ -48,6 +50,9 @@ export default function SubmitProject() {
   const [submissions, setSubmissions] = useState([]);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState({ open: false, message: "", type: "error" });
+  const showToast = (message, type = "error") => setToast({ open: true, message, type });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [facultyList, setFacultyList] = useState([]);
   const [deadlineRules, setDeadlineRules] = useState([]);
   const [maxResubmissions] = useState(3);
@@ -245,10 +250,10 @@ export default function SubmitProject() {
 
   const handleDownloadProjectFile = async (project) => {
     const latestProject = await getLatestProject(project.id) || project;
-    if (!latestProject.fileName) { alert("File not found"); return; }
+    if (!latestProject.fileName) { showToast("File not found"); return; }
     try {
       const res = await fetch(`${API}/projects/download/${latestProject.fileName}`);
-      if (!res.ok) { alert("Download failed"); return; }
+      if (!res.ok) { showToast("Download failed"); return; }
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -260,7 +265,7 @@ export default function SubmitProject() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Download error:", error);
-      alert("Download failed");
+      showToast("Download failed");
     }
   };
 
@@ -283,7 +288,7 @@ export default function SubmitProject() {
     try {
       const latestItem = await getLatestProject(item.id) || item;
       if (!canResubmit(latestItem)) {
-        alert(`Maximum resubmission limit reached (${getResubmissionLimit(latestItem)}).`);
+        showToast(`Maximum resubmission limit reached (${getResubmissionLimit(latestItem)}).`, "warning");
         return;
       }
       setEditingProject(latestItem);
@@ -391,8 +396,14 @@ export default function SubmitProject() {
   return (
     <div className="submit-page">
 
+      {/* MOBILE HAMBURGER */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(true)}>
+        <Menu size={24} />
+      </button>
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+
       {/* SIDEBAR */}
-      <div className="sidebar">
+      <div className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div>
           <div className="logo">
             <div className="logo-box">🎓</div>
@@ -686,6 +697,7 @@ export default function SubmitProject() {
         onCancel={() => setDeleteConfirm(null)}
         onConfirm={() => deleteProjectItems(deleteConfirm.items)}
       />
+      <Toast open={toast.open} message={toast.message} type={toast.type} onClose={() => setToast({ ...toast, open: false })} />
     </div>
   );
 }

@@ -1172,3 +1172,39 @@
 .icon-btn.delete-btn:hover {
   background: #fee2e2;
 }
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1024px) {
+  .form-row { flex-direction: column; gap: 16px; }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: -270px;
+    transition: left 0.3s;
+    z-index: 1000;
+  }
+  .sidebar.open { left: 0; }
+  .submit-main {
+    margin-left: 0;
+    width: 100%;
+    padding: 16px;
+  }
+  .form-row { flex-direction: column; gap: 16px; }
+  .form-card { padding: 20px; }
+  .history-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .history-right { width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+  .view-modal { width: 95%; max-width: 95%; padding: 20px; }
+  .view-grid { grid-template-columns: 1fr; }
+  .top-header h1 { font-size: 18px; }
+  .tabs { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  .submit-main { padding: 12px; }
+  .form-card { padding: 14px; }
+  .history-card { padding: 14px; }
+  .submit-actions { flex-direction: column; gap: 10px; }
+  .submit-btn, .cancel-btn { width: 100%; }
+}

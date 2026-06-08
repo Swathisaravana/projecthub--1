@@ -14,7 +14,8 @@ import {
   FileText,
   CheckCircle,
   Clock,
-  LogOut
+  LogOut,
+  Menu
 } from "lucide-react";
 
 const API = "http://localhost:8081";
@@ -36,6 +37,7 @@ export default function Dashboard() {
   const [certificates, setCertificates] = useState([]);
   const [profile, setProfile] = useState({});
   const [loading, setLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const fetchDashboardData = useCallback(async () => {
     const headers = { Authorization: `Bearer ${token}` };
@@ -159,8 +161,14 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
 
+      {/* MOBILE HAMBURGER */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(true)}>
+        <Menu size={24} />
+      </button>
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+
       {/* SIDEBAR */}
-      <div className="sidebar">
+      <div className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div>
           <div className="logo">
             <div className="logo-box">🎓</div>

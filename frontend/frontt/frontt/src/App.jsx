@@ -17,6 +17,7 @@ import FacultyDashboard from "./FacultyDashboard";
 import ReviewProjects from "./ReviewProjects";
 import VerifyCertificates from "./VerifyCertificates";
 import FacultyNotifications from "./FacultyNotifications";
+import AssignedStudents from "./AssignedStudents";
 
 import AdminDashboard from "./AdminDashboard";
 import ManageUsers from "./ManageUsers";
@@ -88,6 +89,11 @@ function App() {
         <Route
           path="/verify-certificates"
           element={<VerifyCertificates />}
+        />
+
+        <Route
+          path="/assigned-students"
+          element={<AssignedStudents />}
         />
 
         <Route
